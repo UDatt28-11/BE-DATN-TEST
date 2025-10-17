@@ -1,0 +1,66 @@
+php artisan make:model SanPham -mfc
+-m là migrations -f factories -c controller
+
+php artisan migrate:fresh --seed là lệnh xóa db và migrate lại chạy seeder
+
+
+1 : Migration : Dùng để taọ bảng trong csdl mà không cần thao tác trên giao diện quản trị
+    - Thực hiện migration bằng lệnh : php artisan migrate
+    - Tạo 1 migration cho bảng mới : php artisan make: migration create_ten_bang_moi
+    - Để rollback lại lệnh vừa thực thi : php artisan migration : rollback
+     + rollback nhiều bước : php artisan migrate : rollback --step="số bước"
+     + rollback toàn bộ csdk , sau đó migration lại từ đầu (reset database) : php artisan migrate: refresh
+    - Xóa tất cả các bảng và chạy lại tất cả migration từ đầu : php artisan migrate:fresh
+    - Tạo bảng migrations trong database : php artisan migrate:install
+    - Xóa toàn bộ migration và chạy lại từ đầu : php artisan migrate:refresh
+    - Quay lại trạng thái trước khi migrate (undo tất cả migration) : php artisan migrate:reset
+    - Xem trạng thái của các migration : php artisan migrate:status
+
+- Lưu ý : 1. Đối với các bảng có khóa ngoại (categories -products), yêu cầu tạo bảng cha (categories) trước
+          2. Trong trường hợp không thể có xử lý khác mới dùng lệnh "php artisan migrate: refresh"
+
+Ví dụ : tạo migration bảng danh mục , bảng sản phẩm , bảng customer
+-Tạo các bảng , chạy migrate trong 3 bước khác nhau
+- Thực hiện rollback 1 bước sau đó là 2 bước
+- Thực hiện migrate lại
+- Thực hiện refresh
+
+
+2 : Seeder : Tạo dữ liệu mẫu trong các bảng dữ liệu test
+     - Dùng Query builder
+     - Hướng dẫn :
+     + Chạy lệnh "php artisan make: seeder TenBangSeeder" (Ví dụ : php artisan make : seeder ProductSeeder)
+     + File sẽ được khởi tạo trong folder database/seeder/TenBangSeeder.php
+     + Trong file vừa khởi tạo sẽ có hàm
+     run() : void{
+        Khai báo thông tin dữ liệu mẫu
+     }
+     + Sau khi đã khai báo dữ liệu mẫu cần tạo thì chạy lệnh :
+     "php artisan db:seed --class:TenBangSeeder"
+     Hoặc khai báo class TenBangSeeder vào trong hàm run ở file database/seeder/DatabaseSeeder.php và chạy lệnh "php artisan db:seed"
+     (Lưu ý khi chạy lệnh này sẽ gọi đến tất cả các class khai báo trong hàm run của file DatabaseSeeder)
+     Chú ý khi chạy "php artisan db:seed" phải đảm bảo việc xử lý các lỗi ràng buộc
+
+    - Ví dụ : Thực hiện seeder 3 bảng Category , Product, customer
+    - Sử dụng 2 lệnh "php artisan db:seed -- class:TenBangSeeder" và "php artisan db:seed"
+3 : Factory  Dùng để tạo nhiều dữ liệu dưới dạng data test (dùng fake)
+    - Đối với factory thì sẽ cần model
+    - Dùng Eloquent
+    - Sử dụng thư viện PHP faker
+    - Hướng dẫn :
+        + Chạy lệnh tạo model cho bảng : "php artisan make:model Product
+        + Chạy lệnh tạo factory: "php artisan make:factory ProductFactory --model=Product"
+            (Nếu muốn tạo đồng thời file model và factory : "php artisan make:model Product -f)
+        + Trong file model khai báo tên bảng, tên trường dữ liệu
+        + Trong hàm definition ở file factory : Khai báo return dữ liệu fake
+        + Gọi Class của model (Product::factory()) để sau đó chạy php artisan db:seed"
+
+Ví dụ: Thực hiện factory dữ liệu bảng Category (50), bảng Product(500), customer(100)
+
+//File -mfcs trong laravel
+trong model quan trọng nhất là khai báo tên bảng
+trường dữ liệu
+timestamps
+
+//Cách để tạo master layout
+// Call Api : php artisan call:api
